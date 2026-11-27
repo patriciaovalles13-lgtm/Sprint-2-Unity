@@ -1,0 +1,19 @@
+fileFormatVersion: 2
+guid: 7b8afefbd30cef24194fe0506867f4d6
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - levelText: {instanceID: 0}
+  - movesText: {instanceID: 0}
+  - instructionsText: {instanceID: 0}
+  - winPanel: {instanceID: 0}
+  - winText: {instanceID: 0}
+  - playAgainButton: {instanceID: 0}
+  - level2Button: {instanceID: 0}
+  - tilePrefab: {fileID: 6800241451424326184, guid: 0d73f7e4a9d12b8469577a5901e27b96, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

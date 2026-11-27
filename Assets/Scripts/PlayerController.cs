@@ -1,0 +1,180 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+using TMPro;
+using UnityEngine.UI;
+using UnityEngine.SceneManagement;
+
+
+[RequireComponent(typeof(CharacterController))]
+
+public class PlayerController : MonoBehaviour
+{
+    [SerializeField] private float WalkSpeed = 5.5f;
+    [SerializeField] private float LookSensitivity = 0.2f;
+    [SerializeField] private float LookAngleLimit = 90.0f;
+
+    private Camera mainCamera;
+    private CharacterController characterController;
+
+    private InputAction moveInput;
+
+    private float currentMoveSpeed = 0f;
+    private Vector3 moveDirection = Vector3.zero;
+    private float lookAngle = 0f;
+    
+    public int totalClicks = 0;
+    public int correctClicks = 0;
+    public int requiredCorrectClicks = 5;
+    public TMP_Text clicksText;
+
+    public GameObject winPanel;
+    public TMP_Text winText;
+
+    private bool gameWon = false;
+
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    //Obtain the camera(how the player sees), character controler, mouse input
+
+    void Start()
+    {
+        mainCamera = GetComponentInChildren<Camera>();
+        characterController = GetComponent<CharacterController>();
+
+        moveInput = InputSystem.actions.FindAction("Move");
+
+        //Lock the cursor so that the player is in first person mode
+        //Make the cursor invisble to make it look better 
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+
+        currentMoveSpeed = WalkSpeed;
+
+        // Hide Win Panel
+        winPanel.SetActive(false);
+
+        // Reset counters
+        totalClicks = 0;
+        correctClicks = 0;
+
+        clicksText.text = "Clicks: 0";
+    }
+
+    // Update is called once per frame
+    //Updates the player's position and where they are looking
+    void Update()
+    {
+        if (gameWon)
+            return;
+
+        Vector2 moveVector = moveInput.ReadValue<Vector2>();
+        Vector2 mouseDelta = Mouse.current.delta.ReadValue();
+
+        HandleMovement(moveVector);
+        HandleLooking(mouseDelta);
+
+        //Handles If The Player Clicks an Object
+        if (Mouse.current.leftButton.wasPressedThisFrame)
+        {
+            CheckMouseClick();
+        }
+    }
+
+    private void CheckMouseClick()
+    {
+        if (mainCamera == null)
+        {
+            Debug.LogWarning("No camera is tagged MainCamera.");
+            return; 
+        }
+
+        Vector2 mousePosition = Mouse.current.position.ReadValue();
+        Ray ray = mainCamera.ScreenPointToRay(mousePosition);
+        
+        
+        if (Physics.Raycast(ray, out RaycastHit hit))
+        {
+            GameObject clickedObject = hit.collider.gameObject;
+            Debug.Log("Clicked: " + clickedObject.name);
+
+            if (clickedObject.CompareTag("CorrectClick"))
+            {
+                Renderer objectRenderer = clickedObject.GetComponent<Renderer>();
+
+                if (objectRenderer != null)
+                {
+                    objectRenderer.material.color = Color.green;
+                }
+
+                totalClicks += 1;
+                correctClicks += 1;
+
+                clicksText.text = "Clicks: " + totalClicks;
+
+                Debug.Log("Correct clicked");
+
+                CheckWin();
+            }
+            else if (clickedObject.CompareTag("Clickable"))
+            {
+                totalClicks += 1;
+
+                clicksText.text = "Clicks: " + totalClicks;
+            }
+        }
+    }
+
+    // Check if player has won
+     private void CheckWin()
+    {
+        if (correctClicks >= requiredCorrectClicks)
+        {
+            gameWon = true;
+
+            winPanel.SetActive(true);
+            winText.text = "You Win!";
+
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
+    }
+
+    // Restart Level 2
+    public void RestartGame()
+    {
+        SceneManager.LoadScene(
+            SceneManager.GetActiveScene().name
+        );
+    }
+
+    // Return to Main Menu
+    public void BackToMainMenu()
+    {
+        SceneManager.LoadScene("MainMenu");
+    }
+
+    //Decides how the player should move
+    private void HandleMovement(Vector2 moveVector)
+    {
+        Vector3 forward = transform.TransformDirection(Vector3.forward);
+        Vector3 right = transform.TransformDirection(Vector3.right);
+
+        float oldY = moveDirection.y;
+        Vector2 newSpeed = new Vector2(moveVector.y * currentMoveSpeed, moveVector.x * currentMoveSpeed);
+        
+        moveDirection = (forward * newSpeed.x) + (right * newSpeed.y);
+        moveDirection.y = oldY;
+        characterController.Move(moveDirection * Time.deltaTime);
+    }
+
+    //Allows the player to look around
+    private void HandleLooking(Vector2 mouseDelta) {
+        lookAngle += -mouseDelta.y * LookSensitivity;
+        //Makes sure the player is unable to do a whole 360 rotaiton while looking down and up
+        lookAngle = Mathf.Clamp(lookAngle, -LookAngleLimit, LookAngleLimit);
+
+        mainCamera.transform.localRotation = Quaternion.Euler(lookAngle, 0, 0);
+        transform.rotation *= Quaternion.Euler(0, mouseDelta.x * LookSensitivity, 0);
+    }
+    
+
+}
