@@ -2,240 +2,146 @@ using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+using UnityEngine.EventSystems;
+using System.Collections.Generic;
 
 public class LightsOutManager : MonoBehaviour
 {
     [Header("Canvas UI References")]
 
+    // Displays the level name
     public TMP_Text levelText;
+
+    // Displays the number of moves
     public TMP_Text movesText;
+
+    // Displays the game instructions
     public TMP_Text instructionsText;
 
+    // References the victory panel and its text
     public GameObject winPanel;
     public TMP_Text winText;
+
+    // References the buttons on the victory panel
     public Button playAgainButton;
     public Button level2Button;
     public Button backButton;
 
-    public GameObject tilePrefab;
-
-    public int gridSize = 5;
-    public float tileSpacing = 1.1f;
-
-    private LightsOutTile[,] tiles;
-
+    // Stores the total number of moves
     private int moves = 0;
+
+    // Checks whether the game has been won
     private bool gameWon = false;
 
+    // Stores the boards created by the player
+    private List<LightsOutBoard> boards =
+        new List<LightsOutBoard>();
+
+    // Runs once when the game starts
     void Start()
     {
-        CreateBoard();
-        ShuffleBoard();
-
-        // Hide victory screen
+        // Hides the victory panel at the beginning
         winPanel.SetActive(false);
 
-        // Set initial UI text
+        // Sets the starting UI text
         levelText.text = "LIGHTS OUT - LEVEL 1";
         movesText.text = "Moves: 0";
+        instructionsText.text = "Left Click: Toggle Cross\nRight Click: Toggle Diagonals";
 
-        instructionsText.text = "Left Click: Toggle";
-
-        // Connect Play Again button
+        // Connects the Play Again button
         playAgainButton.onClick.AddListener(RestartGame);
 
-        // Connect Level 2 button
+        // Connects the Level 2 button
         level2Button.onClick.AddListener(LoadLevel2);
 
-        // Connect Back to Main Menu button
+        // Connects the Back to Main Menu button
         backButton.onClick.AddListener(BackToMainMenu);
     }
 
-    void UpdateUI()
-    {
-        movesText.text = "Moves: " + moves;
-    }
-
+    // Updates the game every frame
     void Update()
     {
-        if (gameWon)
-            return;
+        // Stop checking for clicks if the player has already won.
+        if (gameWon) return;
 
-        // Left Click: toggle a light and its neighbors
-        if (Input.GetMouseButtonDown(0))
+        // Check whether the player pressed the left or right mouse button.
+        if (Input.GetMouseButtonDown(0) ||
+            Input.GetMouseButtonDown(1))
         {
+            // Ignore clicks when the player is interacting with the UI.
+            if (EventSystem.current != null &&
+                EventSystem.current.IsPointerOverGameObject())
+                return;
+
+            // Create a ray from the camera through the mouse position.
+            Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
             RaycastHit hit;
 
-            if (Physics.Raycast(Camera.main.ScreenPointToRay(Input.mousePosition), out hit, 100f))
+            // Check whether the ray hits an object.
+            if (Physics.Raycast(ray, out hit, 100f))
             {
+                // Get the LightsOutTile script from the object clicked.
                 LightsOutTile tile =
                     hit.collider.GetComponent<LightsOutTile>();
 
-                if (tile != null)
+                // Make sure the clicked object is a valid puzzle tile.
+                if (tile != null && tile.board != null)
                 {
-                    ToggleCross(tile.row, tile.column);
+                    // LEFT CLICK: Toggle the selected tile and its cross neighbors.
+                    if (Input.GetMouseButtonDown(0))
+                    {
+                        tile.board.ToggleCross(tile.row, tile.column);
+                    }
 
+                    // RIGHT CLICK: Toggle the four diagonal neighbors.
+                    else if (Input.GetMouseButtonDown(1))
+                    {
+                        tile.board.ToggleDiagonal(tile.row, tile.column);
+                    }
+
+                    // Add one move to the move counter.
                     moves++;
 
-                    UpdateUI();
+                    // Update the move counter displayed on the screen.
+                    movesText.text = "Moves: " + moves;
 
-                    CheckWin();
+                    // Check whether the player has solved the board.
+                    CheckWin(tile.board);
                 }
             }
         }
     }
 
-    void CreateBoard()
+    // Adds a newly created board to the board list
+    public void RegisterBoard(LightsOutBoard board)
     {
-        tiles = new LightsOutTile[gridSize, gridSize];
+        boards.Add(board);
+    }
 
-        float offset = (gridSize - 1) * tileSpacing / 2f;
-
-        for (int row = 0; row < gridSize; row++)
+    // Checks whether the selected board has been completed
+    void CheckWin(LightsOutBoard board)
+    {
+        // Checks whether every tile on the board is OFF
+        if (board.CheckWin())
         {
-            for (int col = 0; col < gridSize; col++)
-            {
-                Vector3 position = new Vector3(
-                    col * tileSpacing - offset,
-                    0,
-                    row * tileSpacing - offset
-                );
+            // Marks the game as won
+            gameWon = true;
 
-                GameObject newTile = Instantiate(
-                    tilePrefab,
-                    position,
-                    Quaternion.identity
-                );
+            // Displays the victory panel
+            winPanel.SetActive(true);
 
-                newTile.name = "Light_" + row + "_" + col;
-
-                LightsOutTile tile =
-                    newTile.GetComponent<LightsOutTile>();
-
-                tile.Initialize(this, row, col);
-
-                tiles[row, col] = tile;
-            }
+            // Changes the victory message
+            winText.text = "You win!";
         }
     }
 
-    void RaycastBoard(bool unused)
-    {
-        Camera cam = Camera.main;
-
-        if (cam == null)
-            return;
-
-        Ray ray = cam.ScreenPointToRay(Input.mousePosition);
-
-        RaycastHit hit;
-
-        if (Physics.Raycast(ray, out hit, 100f))
-        {
-            LightsOutTile tile =
-                hit.collider.GetComponent<LightsOutTile>();
-
-            if (tile != null)
-            {
-                ToggleCross(tile.row, tile.column);
-                moves++;
-
-                CheckWin();
-            }
-        }
-    }
-
-    void ToggleCell(int row, int col)
-    {
-        if (row < 0 || row >= gridSize ||
-            col < 0 || col >= gridSize)
-            return;
-
-        tiles[row, col].Toggle();
-    }
-
-    void ToggleCross(int row, int col)
-    {
-        // Center tile
-        ToggleCell(row, col);
-
-        // Above
-        ToggleCell(row - 1, col);
-
-        // Below
-        ToggleCell(row + 1, col);
-
-        // Left
-        ToggleCell(row, col - 1);
-
-        // Right
-        ToggleCell(row, col + 1);
-    }
-
-    void ShuffleBoard()
-    {
-        // Start from all lights OFF.
-        // Apply random valid moves to create a solvable puzzle.
-
-        for (int i = 0; i < 12; i++)
-        {
-            int randomRow = Random.Range(0, gridSize);
-            int randomCol = Random.Range(0, gridSize);
-
-            ToggleCross(randomRow, randomCol);
-        }
-
-        moves = 0;
-    }
-
-    void CheckWin()
-    {
-        for (int row = 0; row < gridSize; row++)
-        {
-            for (int col = 0; col < gridSize; col++)
-            {
-                if (tiles[row, col].IsOn())
-                {
-                    return;
-                }
-            }
-        }
-
-        // Player has won!
-        gameWon = true;
-
-        // Show Canvas victory panel
-        winPanel.SetActive(true);
-
-        // Update victory message
-        winText.text = "You win!";
-    }
-
+    // Restarts the current level
     public void RestartGame()
     {
-        // Hide the victory Canvas panel
-        winPanel.SetActive(false);
-
-        // Allow the player to play again
-        gameWon = false;
-
-        // Reset the move counter
-        moves = 0;
-
-        // Turn every tile OFF
-        for (int row = 0; row < gridSize; row++)
-        {
-            for (int col = 0; col < gridSize; col++)
-            {
-                tiles[row, col].SetState(false);
-            }
-        }
-
-        // Generate a new puzzle
-        ShuffleBoard();
-
-        // Update the move counter
-        UpdateUI();
+        // Reloads the current scene
+        SceneManager.LoadScene(
+            SceneManager.GetActiveScene().name
+        );
     }
 
     // Loads Level 2
@@ -243,8 +149,8 @@ public class LightsOutManager : MonoBehaviour
     {
         SceneManager.LoadScene("Level2");
     }
-    
-    // Goes back to the main menu
+
+    // Returns to the Main Menu
     public void BackToMainMenu()
     {
         SceneManager.LoadScene("MainMenu");
