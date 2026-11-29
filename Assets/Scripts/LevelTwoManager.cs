@@ -11,8 +11,9 @@ public class LevelTwoManager : MonoBehaviour
     public List<GameObject> ShapesPlayerClicks = new List<GameObject>();
     public List<GameObject> objectSequence = new List<GameObject>();
 
-    //Variable to hold the amount of shapes the player will need to click
-    private int sequenceAmount = 3;
+    //Variables to hold the amount of shapes the player will need to click
+    public int shapeAmount = 2;
+    public int sequenceAmount = 1;
     
     //The starting location of where the shapes spawn
     //public Vector3 startCoordinate = new Vector3(0f, 1f, 3f);
@@ -25,11 +26,10 @@ public class LevelTwoManager : MonoBehaviour
         // Create a temporary copy so the List created does not get deleted
         List<GameObject> tempList = new List<GameObject>(AllShapeObjects);
 
-        Debug.Log(sequenceAmount);
-        for (int i = 0; i < sequenceAmount; i++)
+        Debug.Log(shapeAmount);
+        for (int i = 0; i < shapeAmount; i++)
         {
-            Debug.Log("ran");
-            // Random.Range with integers is max-exclusive, so use tempPool.Count
+            // Random Range being used to randomize how the objects display
             int randomIndex = Random.Range(0, tempList.Count);
             Debug.Log(randomIndex);
             ShapesPlayerClicks.Add(tempList[randomIndex]);
@@ -46,8 +46,6 @@ public class LevelTwoManager : MonoBehaviour
 
     public void SpawnShapes(){
         Debug.Log("Spawn Shapes Ran");
-        //Vector3 a = new Vector3(2f, 0f, 0f);
-        //Instantiate(ShapesPlayerClicks[0], a, Quaternion.identity);
 
         Vector3 space = new Vector3(3f, 0f, 0f); 
         for (int i = 0; i < ShapesPlayerClicks.Count; i++) {
@@ -57,14 +55,15 @@ public class LevelTwoManager : MonoBehaviour
             Debug.Log("spawned" + ShapesPlayerClicks[i]);
             Debug.Log("Spawned: " + ShapesPlayerClicks[i].name, ShapesPlayerClicks[i]);
         }
-        Debug.Log("End Shapwn Shapes");
+        //Debug.Log("End Shapwn Shapes");
     }
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         Debug.Log("Level 2 Manager Started");
-        ChooseShapes();
-        SpawnShapes();
+        //ChooseShapes();
+        //SpawnShapes();
     }
 
     // Update is called once per frame

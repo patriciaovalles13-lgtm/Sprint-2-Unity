@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 936416507405333828}
   m_Layer: 0
   m_Name: CylinderPrefab
-  m_TagString: CorrectClick
+  m_TagString: Clickable
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0

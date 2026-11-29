@@ -30,6 +30,20 @@ public class PlayerController : MonoBehaviour
     public GameObject winPanel;
     public TMP_Text winText;
 
+    //Allows player to decide how many shapes there will be before starting
+    public GameObject uiGameManager;
+    public Slider sequenceSlider;
+    public Slider numShapeSlider;
+    public TMP_Text sequenceTxt;
+    public TMP_Text numShapesTxt;
+
+    //In order to get the slider values to the game manager when start is clicked
+    public LevelTwoManager gameManager;
+
+    //Has the mouse cusor and displays text
+    public GameObject overlayForGame;
+
+
     private bool gameWon = false;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -42,15 +56,16 @@ public class PlayerController : MonoBehaviour
 
         moveInput = InputSystem.actions.FindAction("Move");
 
-        //Lock the cursor so that the player is in first person mode
-        //Make the cursor invisble to make it look better 
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
 
         currentMoveSpeed = WalkSpeed;
 
+        //Initially allow the player to move mouse around to set the game up
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+
         // Hide Win Panel
         winPanel.SetActive(false);
+        overlayForGame.SetActive(false);
 
         // Reset counters
         totalClicks = 0;
@@ -131,6 +146,8 @@ public class PlayerController : MonoBehaviour
             gameWon = true;
 
             winPanel.SetActive(true);
+            uiGameManager.SetActive(false);
+            overlayForGame.SetActive(false);
             winText.text = "You Win!";
 
             Cursor.lockState = CursorLockMode.None;
@@ -150,6 +167,41 @@ public class PlayerController : MonoBehaviour
     public void BackToMainMenu()
     {
         SceneManager.LoadScene("MainMenu");
+    }
+
+    //Begins the game, spawns the player in and loads the shapes
+    public void BeginGame()
+    {
+        uiGameManager.SetActive(false);
+        winPanel.SetActive(false);
+        overlayForGame.SetActive(true);
+
+        //Adds what the user wants for shape and sequence amount 
+        int currentValSequence = (int)sequenceSlider.value;
+;       int currentValShape = (int)numShapeSlider.value;
+
+        gameManager.sequenceAmount = currentValSequence;
+        gameManager.shapeAmount = currentValShape;
+
+        gameManager.ChooseShapes();
+        gameManager.SpawnShapes();
+
+
+        //Lock the cursor so that the player is in first person mode
+        //Make the cursor invisble to make it look better 
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+        
+    }
+
+    // These method will be called by the Slider to display what the user wants
+    public void UpdateSequenceText(float value)
+    {
+        sequenceTxt.text = value.ToString("F0"); 
+    }
+
+    public void UpdateNumShapesTxt(float value){
+        numShapesTxt.text = value.ToString("F0");
     }
 
     //Decides how the player should move
