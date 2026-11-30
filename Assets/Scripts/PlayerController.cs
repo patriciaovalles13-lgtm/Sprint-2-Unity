@@ -26,9 +26,31 @@ public class PlayerController : MonoBehaviour
     public int correctClicks = 0;
     public int requiredCorrectClicks = 5;
     public TMP_Text clicksText;
+    public TMP_Text overlayText;
 
     public GameObject winPanel;
     public TMP_Text winText;
+
+    //Allows player to decide how many shapes there will be before starting
+    public GameObject uiGameManager;
+    public Slider sequenceSlider;
+    public Slider numShapeSlider;
+    public TMP_Text sequenceTxt;
+    public TMP_Text numShapesTxt;
+
+    //In order to get the slider values to the game manager when start is clicked
+    public LevelTwoManager gameManager;
+
+    //Has the mouse cusor and displays text
+    public GameObject overlayForGame;
+
+    //For when the user hovers over a clickable object 
+    public Material highlightMaterial;
+    private Renderer currentHighlightedRenderer;
+    private Material originalMaterial;
+
+
+
 
     private bool gameWon = false;
 
@@ -42,15 +64,16 @@ public class PlayerController : MonoBehaviour
 
         moveInput = InputSystem.actions.FindAction("Move");
 
-        //Lock the cursor so that the player is in first person mode
-        //Make the cursor invisble to make it look better 
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
 
         currentMoveSpeed = WalkSpeed;
 
+        //Initially allow the player to move mouse around to set the game up
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+
         // Hide Win Panel
         winPanel.SetActive(false);
+        overlayForGame.SetActive(false);
 
         // Reset counters
         totalClicks = 0;
@@ -72,14 +95,16 @@ public class PlayerController : MonoBehaviour
         HandleMovement(moveVector);
         HandleLooking(mouseDelta);
 
+        //Checks for a mouse click or a hover over a clickable object
+        CheckMouseClickAndHover();
         //Handles If The Player Clicks an Object
-        if (Mouse.current.leftButton.wasPressedThisFrame)
+        
         {
-            CheckMouseClick();
+            
         }
     }
 
-    private void CheckMouseClick()
+    private void CheckMouseClickAndHover()
     {
         if (mainCamera == null)
         {
@@ -93,50 +118,64 @@ public class PlayerController : MonoBehaviour
         
         if (Physics.Raycast(ray, out RaycastHit hit))
         {
-            GameObject clickedObject = hit.collider.gameObject;
-            Debug.Log("Clicked: " + clickedObject.name);
+            GameObject hitObject = hit.collider.gameObject;
+            
+            
 
-            if (clickedObject.CompareTag("CorrectClick"))
+            if (hitObject.CompareTag("Clickable"))
             {
-                Renderer objectRenderer = clickedObject.GetComponent<Renderer>();
-
-                if (objectRenderer != null)
+                Renderer hitRenderer = hitObject.GetComponent<Renderer>();
+                if (hitRenderer != null && hitRenderer != currentHighlightedRenderer)
                 {
-                    objectRenderer.material.color = Color.green;
+                    ClearHighlight();
+                    currentHighlightedRenderer = hitRenderer;
+                    originalMaterial  = currentHighlightedRenderer.sharedMaterial;
+                    currentHighlightedRenderer.material = highlightMaterial;
+                }   
+
+                 
+                if (Mouse.current.leftButton.wasPressedThisFrame) {
+                    Debug.Log("Clicked: " + hitObject.name);
+                    gameManager.CheckClickedShape(hitObject);
+                    
+                    totalClicks += 1;
+                    clicksText.text = "Clicks: " + totalClicks;
                 }
-
-                totalClicks += 1;
-                correctClicks += 1;
-
-                clicksText.text = "Clicks: " + totalClicks;
-
-                Debug.Log("Correct clicked");
-
-                CheckWin();
-            }
-            else if (clickedObject.CompareTag("Clickable"))
-            {
-                totalClicks += 1;
-
-                clicksText.text = "Clicks: " + totalClicks;
+                
+                return;
+            
+                
             }
         }
+        ClearHighlight();
+
     }
 
-    // Check if player has won
-     private void CheckWin()
+    private void ClearHighlight()
     {
-        if (correctClicks >= requiredCorrectClicks)
+        if (currentHighlightedRenderer != null)
         {
-            gameWon = true;
-
-            winPanel.SetActive(true);
-            winText.text = "You Win!";
-
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
+            currentHighlightedRenderer.material = originalMaterial;
+            currentHighlightedRenderer = null;
+            originalMaterial = null;
         }
     }
+
+
+    // If Player Wins, this is what occurs
+    public void PlayerWin()
+    {
+        gameWon = true;
+
+        winPanel.SetActive(true);
+        uiGameManager.SetActive(false);
+        overlayForGame.SetActive(false);
+        winText.text = "You Win!";
+
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+    }
+    
 
     // Restart Level 2
     public void RestartGame()
@@ -150,6 +189,47 @@ public class PlayerController : MonoBehaviour
     public void BackToMainMenu()
     {
         SceneManager.LoadScene("MainMenu");
+    }
+
+    //Begins the game, spawns the player in and loads the shapes
+    public void BeginGame()
+    {
+        //Adds what the user wants for shape and sequence amount 
+        int currentValSequence = (int)sequenceSlider.value;
+;       int currentValShape = (int)numShapeSlider.value;
+
+        gameManager.sequenceAmount = currentValSequence;
+        gameManager.shapeAmount = currentValShape;
+
+        //Creates shapes and the sequence for the puzzle
+        gameManager.ChooseShapes();
+        gameManager.SpawnShapes();
+        gameManager.CreateSequence();
+
+        uiGameManager.SetActive(false);
+        winPanel.SetActive(false);
+        overlayForGame.SetActive(true);
+
+        //Lock the cursor so that the player is in first person mode
+        //Make the cursor invisble to make it look better 
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+        
+    }
+
+    // These method will be called by the Slider to display what the user wants
+    public void UpdateSequenceText(float value)
+    {
+        sequenceTxt.text = value.ToString("F0"); 
+    }
+
+    public void UpdateNumShapesTxt(float value){
+        numShapesTxt.text = value.ToString("F0");
+    }
+
+    //This method will update the overlay to give the user feedback based on what shape they clicked
+    public void UpdateOverlay(string updatedText) {
+        overlayText.text = updatedText;
     }
 
     //Decides how the player should move
