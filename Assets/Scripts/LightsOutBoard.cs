@@ -11,6 +11,12 @@ public class LightsOutBoard : MonoBehaviour
     // Stores the selected grid size
     private int gridSize;
 
+    // Allows other scripts to read the board size.
+    public int GridSize
+    {
+        get { return gridSize; }
+    }
+
     // Stores all the tiles in a two-dimensional array
     private LightsOutTile[,] tiles;
 
