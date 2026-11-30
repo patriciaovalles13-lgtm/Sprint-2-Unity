@@ -993,6 +993,7 @@ MonoBehaviour:
   player: {fileID: 1658765037}
   shapeAmount: 2
   sequenceAmount: 3
+  clickedSoFar: 
 --- !u!4 &556279969
 Transform:
   m_ObjectHideFlags: 0
@@ -1557,7 +1558,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -282, y: 285}
+  m_AnchoredPosition: {x: -282, y: 227}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &771411314
@@ -1614,7 +1615,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 1
+  m_HorizontalAlignment: 2
   m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -3098,6 +3099,7 @@ MonoBehaviour:
   numShapesTxt: {fileID: 666515103}
   gameManager: {fileID: 556279968}
   overlayForGame: {fileID: 498583840}
+  highlightMaterial: {fileID: 2100000, guid: a081ed6438aafaf48b261de3446343bc, type: 2}
 --- !u!143 &1658765038
 CharacterController:
   m_ObjectHideFlags: 0

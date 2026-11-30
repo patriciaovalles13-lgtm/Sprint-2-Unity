@@ -44,6 +44,13 @@ public class PlayerController : MonoBehaviour
     //Has the mouse cusor and displays text
     public GameObject overlayForGame;
 
+    //For when the user hovers over a clickable object 
+    public Material highlightMaterial;
+    private Renderer currentHighlightedRenderer;
+    private Material originalMaterial;
+
+
+
 
     private bool gameWon = false;
 
@@ -88,14 +95,16 @@ public class PlayerController : MonoBehaviour
         HandleMovement(moveVector);
         HandleLooking(mouseDelta);
 
+        //Checks for a mouse click or a hover over a clickable object
+        CheckMouseClickAndHover();
         //Handles If The Player Clicks an Object
-        if (Mouse.current.leftButton.wasPressedThisFrame)
+        
         {
-            CheckMouseClick();
+            
         }
     }
 
-    private void CheckMouseClick()
+    private void CheckMouseClickAndHover()
     {
         if (mainCamera == null)
         {
@@ -109,39 +118,51 @@ public class PlayerController : MonoBehaviour
         
         if (Physics.Raycast(ray, out RaycastHit hit))
         {
-            GameObject clickedObject = hit.collider.gameObject;
-            Debug.Log("Clicked: " + clickedObject.name);
+            GameObject hitObject = hit.collider.gameObject;
+            
+            
 
-            if (clickedObject.CompareTag("Clickable"))
+            if (hitObject.CompareTag("Clickable"))
             {
-                gameManager.CheckClickedShape(clickedObject);
-
-                /*
-                Renderer objectRenderer = clickedObject.GetComponent<Renderer>();
-
-                if (objectRenderer != null)
+                Renderer hitRenderer = hitObject.GetComponent<Renderer>();
+                if (hitRenderer != null && hitRenderer != currentHighlightedRenderer)
                 {
-                    objectRenderer.material.color = Color.green;
+                    ClearHighlight();
+                    currentHighlightedRenderer = hitRenderer;
+                    originalMaterial  = currentHighlightedRenderer.sharedMaterial;
+                    currentHighlightedRenderer.material = highlightMaterial;
+                }   
+
+                 
+                if (Mouse.current.leftButton.wasPressedThisFrame) {
+                    Debug.Log("Clicked: " + hitObject.name);
+                    gameManager.CheckClickedShape(hitObject);
+                    
+                    totalClicks += 1;
+                    clicksText.text = "Clicks: " + totalClicks;
                 }
-
-                totalClicks += 1;
-                correctClicks += 1;
-
-                clicksText.text = "Clicks: " + totalClicks;
-
-                Debug.Log("Correct clicked");
-
-                CheckWin();
-                */
-                totalClicks += 1;
-
-                clicksText.text = "Clicks: " + totalClicks;
+                
+                return;
+            
+                
             }
+        }
+        ClearHighlight();
+
+    }
+
+    private void ClearHighlight()
+    {
+        if (currentHighlightedRenderer != null)
+        {
+            currentHighlightedRenderer.material = originalMaterial;
+            currentHighlightedRenderer = null;
+            originalMaterial = null;
         }
     }
 
-    // Check if player has won
-    
+
+    // If Player Wins, this is what occurs
     public void PlayerWin()
     {
         gameWon = true;

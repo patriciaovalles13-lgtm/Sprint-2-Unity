@@ -96,7 +96,15 @@ public class LevelTwoManager : MonoBehaviour
             
         } else {
             Debug.Log("Sorry, wrong click!");
-            player.UpdateOverlay("Wrong Click");
+            if(currentShapeIndex > 0){
+                player.UpdateOverlay("Wrong Click Start From The Beginning Again :(");
+                currentShapeIndex = 0;
+                clickedSoFar = "";
+            } else {
+                player.UpdateOverlay("Wrong Click");
+                clickedSoFar = "";
+            }
+            
         }
     }
 
