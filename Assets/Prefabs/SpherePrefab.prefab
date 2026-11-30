@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 5395441081471880199}
   - component: {fileID: 1253407376272867405}
   - component: {fileID: 7212761095406044912}
+  - component: {fileID: 5120093001113737660}
   m_Layer: 0
   m_Name: SpherePrefab
   m_TagString: Clickable
@@ -112,3 +113,16 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &5120093001113737660
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5761303867274188583}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76ec72ce0737b5a4293e1815c690ab79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShapeIdentifier
+  shapeName: Sphere

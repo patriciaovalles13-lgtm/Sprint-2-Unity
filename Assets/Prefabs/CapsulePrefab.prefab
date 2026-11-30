@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 1139350357149605026}
   - component: {fileID: 718983406498977537}
   - component: {fileID: 4481988476423998317}
+  - component: {fileID: 409022556749800481}
   m_Layer: 0
   m_Name: CapsulePrefab
   m_TagString: Clickable
@@ -114,3 +115,16 @@ CapsuleCollider:
   m_Height: 2
   m_Direction: 1
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &409022556749800481
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8068635310068936975}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76ec72ce0737b5a4293e1815c690ab79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShapeIdentifier
+  shapeName: Capsule

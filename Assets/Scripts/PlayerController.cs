@@ -26,6 +26,7 @@ public class PlayerController : MonoBehaviour
     public int correctClicks = 0;
     public int requiredCorrectClicks = 5;
     public TMP_Text clicksText;
+    public TMP_Text overlayText;
 
     public GameObject winPanel;
     public TMP_Text winText;
@@ -111,8 +112,11 @@ public class PlayerController : MonoBehaviour
             GameObject clickedObject = hit.collider.gameObject;
             Debug.Log("Clicked: " + clickedObject.name);
 
-            if (clickedObject.CompareTag("CorrectClick"))
+            if (clickedObject.CompareTag("Clickable"))
             {
+                gameManager.CheckClickedShape(clickedObject);
+
+                /*
                 Renderer objectRenderer = clickedObject.GetComponent<Renderer>();
 
                 if (objectRenderer != null)
@@ -128,9 +132,7 @@ public class PlayerController : MonoBehaviour
                 Debug.Log("Correct clicked");
 
                 CheckWin();
-            }
-            else if (clickedObject.CompareTag("Clickable"))
-            {
+                */
                 totalClicks += 1;
 
                 clicksText.text = "Clicks: " + totalClicks;
@@ -139,21 +141,20 @@ public class PlayerController : MonoBehaviour
     }
 
     // Check if player has won
-     private void CheckWin()
+    
+    public void PlayerWin()
     {
-        if (correctClicks >= requiredCorrectClicks)
-        {
-            gameWon = true;
+        gameWon = true;
 
-            winPanel.SetActive(true);
-            uiGameManager.SetActive(false);
-            overlayForGame.SetActive(false);
-            winText.text = "You Win!";
+        winPanel.SetActive(true);
+        uiGameManager.SetActive(false);
+        overlayForGame.SetActive(false);
+        winText.text = "You Win!";
 
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
-        }
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
     }
+    
 
     // Restart Level 2
     public void RestartGame()
@@ -172,10 +173,6 @@ public class PlayerController : MonoBehaviour
     //Begins the game, spawns the player in and loads the shapes
     public void BeginGame()
     {
-        uiGameManager.SetActive(false);
-        winPanel.SetActive(false);
-        overlayForGame.SetActive(true);
-
         //Adds what the user wants for shape and sequence amount 
         int currentValSequence = (int)sequenceSlider.value;
 ;       int currentValShape = (int)numShapeSlider.value;
@@ -183,9 +180,14 @@ public class PlayerController : MonoBehaviour
         gameManager.sequenceAmount = currentValSequence;
         gameManager.shapeAmount = currentValShape;
 
+        //Creates shapes and the sequence for the puzzle
         gameManager.ChooseShapes();
         gameManager.SpawnShapes();
+        gameManager.CreateSequence();
 
+        uiGameManager.SetActive(false);
+        winPanel.SetActive(false);
+        overlayForGame.SetActive(true);
 
         //Lock the cursor so that the player is in first person mode
         //Make the cursor invisble to make it look better 
@@ -202,6 +204,11 @@ public class PlayerController : MonoBehaviour
 
     public void UpdateNumShapesTxt(float value){
         numShapesTxt.text = value.ToString("F0");
+    }
+
+    //This method will update the overlay to give the user feedback based on what shape they clicked
+    public void UpdateOverlay(string updatedText) {
+        overlayText.text = updatedText;
     }
 
     //Decides how the player should move
