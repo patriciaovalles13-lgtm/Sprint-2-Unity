@@ -38,7 +38,7 @@ public class LightsOutBoard : MonoBehaviour
             // Loops through every column
             for (int col = 0; col < gridSize; col++)
             {
-                // Calculates where the tile should be placed
+                // Calculates where the tile should be placed (math function)
                 Vector3 position = transform.position + new Vector3(
                     col * tileSpacing - offset,
                     0,
@@ -127,10 +127,10 @@ public class LightsOutBoard : MonoBehaviour
         // Repeats the random move 12 times
         for (int i = 0; i < 12; i++)
         {
-            // Chooses a random row
+            // Chooses a random row (math function)
             int randomRow = Random.Range(0, gridSize);
 
-            // Chooses a random column
+            // Chooses a random column (math function)
             int randomCol = Random.Range(0, gridSize);
 
             // Toggles the selected tile and its neighbors

@@ -100,7 +100,7 @@ public class LightsOutManager : MonoBehaviour
                 timerText.gameObject.SetActive(false);
             }
 
-            // Convert the remaining time into minutes and seconds.
+            // Convert the remaining time into minutes and seconds. (math function)
             int minutes = Mathf.FloorToInt(timeRemaining / 60f);
             int seconds = Mathf.FloorToInt(timeRemaining % 60f);
 

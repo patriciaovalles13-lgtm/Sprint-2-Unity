@@ -46,7 +46,7 @@ public class LightsOutTile : MonoBehaviour
     {
         if (tileRenderer != null)
         {
-            // Smoothly changes the tile to its target color
+            // Smoothly changes the tile to its target color (math function)
             tileRenderer.material.color = Color.Lerp(
                 tileRenderer.material.color,
                 targetColor,
