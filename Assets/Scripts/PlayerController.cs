@@ -18,16 +18,18 @@ public class PlayerController : MonoBehaviour
 
     private InputAction moveInput;
 
+    //Movement Variables
     private float currentMoveSpeed = 0f;
     private Vector3 moveDirection = Vector3.zero;
     private float lookAngle = 0f;
     
     public int totalClicks = 0;
-    public int correctClicks = 0;
-    public int requiredCorrectClicks = 5;
+    //public int correctClicks = 0;
+    //public int requiredCorrectClicks = 5;
     public TMP_Text clicksText;
     public TMP_Text overlayText;
 
+    //Win Panel
     public GameObject winPanel;
     public TMP_Text winText;
 
@@ -49,14 +51,10 @@ public class PlayerController : MonoBehaviour
     private Renderer currentHighlightedRenderer;
     private Material originalMaterial;
 
-
-
-
     private bool gameWon = false;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     //Obtain the camera(how the player sees), character controler, mouse input
-
     void Start()
     {
         mainCamera = GetComponentInChildren<Camera>();
@@ -77,7 +75,7 @@ public class PlayerController : MonoBehaviour
 
         // Reset counters
         totalClicks = 0;
-        correctClicks = 0;
+        //correctClicks = 0;
 
         clicksText.text = "Clicks: 0";
     }
@@ -97,11 +95,7 @@ public class PlayerController : MonoBehaviour
 
         //Checks for a mouse click or a hover over a clickable object
         CheckMouseClickAndHover();
-        //Handles If The Player Clicks an Object
-        
-        {
-            
-        }
+
     }
 
     private void CheckMouseClickAndHover()
@@ -121,10 +115,12 @@ public class PlayerController : MonoBehaviour
             GameObject hitObject = hit.collider.gameObject;
             
             
-
+            //Makes sure the object it is hovering / clicking is one of the shapes with the clickable tag
             if (hitObject.CompareTag("Clickable"))
             {
                 Renderer hitRenderer = hitObject.GetComponent<Renderer>();
+
+                //Highlights the shape currently being hovered over
                 if (hitRenderer != null && hitRenderer != currentHighlightedRenderer)
                 {
                     ClearHighlight();
@@ -133,7 +129,7 @@ public class PlayerController : MonoBehaviour
                     currentHighlightedRenderer.material = highlightMaterial;
                 }   
 
-                 
+                 //Checks if the shape was clicked
                 if (Mouse.current.leftButton.wasPressedThisFrame) {
                     Debug.Log("Clicked: " + hitObject.name);
                     gameManager.CheckClickedShape(hitObject);
@@ -142,15 +138,19 @@ public class PlayerController : MonoBehaviour
                     clicksText.text = "Clicks: " + totalClicks;
                 }
                 
+                //Stops highlight from being cleared too early
                 return;
             
                 
             }
         }
+
+        //Clears highlight if mouse is not hovering over object
         ClearHighlight();
 
     }
 
+    //Clears highlight by making the color of the object the original material
     private void ClearHighlight()
     {
         if (currentHighlightedRenderer != null)
@@ -172,6 +172,7 @@ public class PlayerController : MonoBehaviour
         overlayForGame.SetActive(false);
         winText.text = "You Win!";
 
+        //Unlocks mouse so that player can use the ui
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
     }
@@ -197,7 +198,6 @@ public class PlayerController : MonoBehaviour
         //Adds what the user wants for shape and sequence amount 
         int currentValSequence = (int)sequenceSlider.value;
 ;       int currentValShape = (int)numShapeSlider.value;
-
         gameManager.sequenceAmount = currentValSequence;
         gameManager.shapeAmount = currentValShape;
 
@@ -206,6 +206,7 @@ public class PlayerController : MonoBehaviour
         gameManager.SpawnShapes();
         gameManager.CreateSequence();
 
+        //Sets the UIs to be active / not active
         uiGameManager.SetActive(false);
         winPanel.SetActive(false);
         overlayForGame.SetActive(true);
@@ -223,6 +224,7 @@ public class PlayerController : MonoBehaviour
         sequenceTxt.text = value.ToString("F0"); 
     }
 
+    //Updates the text of the number next to the slider
     public void UpdateNumShapesTxt(float value){
         numShapesTxt.text = value.ToString("F0");
     }
